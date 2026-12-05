@@ -1,0 +1,41 @@
+<?php
+
+use App\Exports\RequestsExport;
+use App\Exports\StatsExport;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ImportController;
+use App\Livewire\Admin\Users;
+use App\Livewire\Dashboard;
+use App\Livewire\Imports\Index as ImportsIndex;
+use App\Livewire\ManualEntries\Edit as ManualEntriesEdit;
+use App\Livewire\Requests\Index as RequestsIndex;
+use App\Livewire\Requests\Show as RequestShow;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Maatwebsite\Excel\Facades\Excel;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'show'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/', Dashboard::class)->name('dashboard');
+
+    Route::get('/requests', RequestsIndex::class)->name('requests.index');
+    Route::get('/requests/export', fn (Request $r) => Excel::download(
+        new RequestsExport($r->only(['search', 'center_id', 'stage_id', 'status_id', 'compliance', 'activity'])),
+        'requests-'.now()->format('Y-m-d').'.xlsx'
+    ))->middleware('can:export')->name('requests.export');
+    Route::get('/requests/{taqninRequest}', RequestShow::class)->name('requests.show');
+
+    Route::get('/export/stats', fn () => Excel::download(new StatsExport, 'stats-168-'.now()->format('Y-m-d').'.xlsx'))
+        ->middleware('can:export')->name('stats.export');
+
+    Route::get('/imports', ImportsIndex::class)->middleware('can:upload')->name('imports.index');
+    Route::post('/imports', [ImportController::class, 'store'])->middleware('can:upload')->name('imports.store');
+    Route::get('/manual-entries', ManualEntriesEdit::class)->middleware('can:manual_entry')->name('manual.edit');
+    Route::get('/users', Users::class)->middleware('can:manage_users')->name('users.index');
+});
