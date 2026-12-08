@@ -146,6 +146,13 @@
                         <p class="mt-3 rounded-xl border border-clay-200 bg-clay-50 px-3 py-2 text-sm text-clay-700">{{ $b->error }}</p>
                     @endif
 
+                    @if($b->status === 'queued' && $b->created_at->lt(now()->subMinutes(2)))
+                        <p class="mt-3 rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-xs leading-relaxed text-sand-900">
+                            ⚠ لم تبدأ المعالجة بعد رغم الانتظار — غالبًا عامل الطابور غير مشغّل. شغّله في نافذة طرفية:
+                            <code dir="ltr" class="font-mono font-semibold">php artisan queue:work --memory=1024</code>
+                        </p>
+                    @endif
+
                     @foreach(($b->summary['errors'] ?? []) as $e)
                         <p class="mt-2 flex items-start gap-1.5 text-xs text-clay-700">• {{ $e }}</p>
                     @endforeach

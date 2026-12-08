@@ -35,8 +35,14 @@ npm install && npm run build   # (أثناء التطوير: npm run dev)
 
 # 7) التشغيل
 php artisan serve
-php artisan queue:work         # لازم يعمل في نافذة ثانية لو QUEUE_CONNECTION=database
+php artisan queue:work --memory=1024    # لازم يعمل في نافذة ثانية لو QUEUE_CONNECTION=database
+#    (أو شغّل الكل معًا: composer dev)
+#    لا تنسَ الحد --memory: الافتراضي 128MB يتجاوزه الاستيراد فيتوقف العامل بصمت
+#    وتظل الرفعات الجديدة «في الانتظار».
 ```
+
+> **للإنتاج على Windows Server + IIS** (تشغيل العامل كخدمة تلقائية تبدأ مع السيرفر):
+> راجع `deploy/windows/README.md` والسكربت `deploy/windows/install-queue-service.ps1`.
 
 ## الاختبار
 `php artisan test` — يستورد ملف 2026-11-30 (موجود في `tests/fixtures`) ويتحقق من: 2568 طلب، توزيع المراحل،
