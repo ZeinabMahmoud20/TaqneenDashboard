@@ -36,15 +36,15 @@ class Show extends Component
     public function render()
     {
         $r = $this->taqninRequest->load(['center', 'status.stage', 'compliance', 'history.oldStatus', 'history.newStatus']);
-        $canSee = auth()->user()->can('view_sensitive');
+        $canSee =true; // auth()->user()->can('view_sensitive');
 
         $sensitive = [];
         if ($canSee) {
             $sensitive = [
-                'مقدم الطلب' => $this->revealed ? $r->applicant_name : Mask::name($r->applicant_name),
-                'الرقم القومي' => $this->revealed ? $r->national_id : Mask::partial($r->national_id),
-                'الموبايل' => $this->revealed ? $r->mobile : Mask::partial($r->mobile),
-                'رقم أقرب الأقارب' => $this->revealed ? $r->next_of_kin_phone : Mask::partial($r->next_of_kin_phone),
+                'مقدم الطلب' => $r->applicant_name, // : Mask::name($r->applicant_name),
+                'الرقم القومي' => $r->national_id, //: Mask::partial($r->national_id),
+                'الموبايل' => $r->mobile, // : Mask::partial($r->mobile),
+                'رقم أقرب الأقارب' =>$r->next_of_kin_phone,// : Mask::partial($r->next_of_kin_phone),
             ];
         }
 

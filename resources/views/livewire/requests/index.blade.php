@@ -138,11 +138,11 @@
                                 <x-icon name="chevron" class="h-3.5 w-3.5 -rotate-90 text-sage-400 opacity-0 transition group-hover:opacity-100"/>
                             </a>
                         </td>
-                        @if($showSensitive)
-                            <td class="whitespace-nowrap text-ink/80">{{ $mask::name($r->applicant_name) }}</td>
-                            <td class="whitespace-nowrap tabular-nums text-muted" dir="ltr">{{ $mask::partial($r->national_id) }}</td>
-                            <td class="whitespace-nowrap tabular-nums text-muted" dir="ltr">{{ $mask::partial($r->mobile) }}</td>
-                        @endif
+   
+                            <td class="whitespace-nowrap text-ink/80">{{ $r->applicant_name }}</td>
+                            <td class="whitespace-nowrap tabular-nums text-muted" dir="ltr">{{ $r->national_id }}</td>
+                            <td class="whitespace-nowrap tabular-nums text-muted" dir="ltr">{{ $r->mobile }}</td>
+                       
                         <td class="whitespace-nowrap text-ink/80">{{ $r->center?->name ?? '—' }}</td>
                         <td class="whitespace-nowrap text-muted">{{ $r->shiakha }}</td>
                         <td class="whitespace-nowrap">

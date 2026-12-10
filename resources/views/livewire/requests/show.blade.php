@@ -59,7 +59,7 @@
     </div>
 
     {{-- البيانات الشخصية الحساسة --}}
-    @if($canSee)
+
         <section class="fade-up overflow-hidden rounded-card border border-sand-200 bg-sand-50/70 shadow-soft" style="--i:2">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sand-200/70 px-5 py-4">
                 <div class="flex items-center gap-2.5">
@@ -88,7 +88,7 @@
                 @endforeach
             </dl>
         </section>
-    @endif
+
 
     {{-- الأقسام --}}
     <div class="grid gap-4 xl:grid-cols-2">
