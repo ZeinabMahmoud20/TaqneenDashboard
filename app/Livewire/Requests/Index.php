@@ -25,6 +25,17 @@ class Index extends Component
     #[Url] public string $compliance = '';
     #[Url] public string $activity = '';
 
+    #[Url] public string $received_from = '';
+    #[Url] public string $received_to = '';
+    #[Url] public string $inspection_from = '';
+    #[Url] public string $inspection_to = '';
+    #[Url] public string $replied_from = '';
+    #[Url] public string $replied_to = '';
+    #[Url] public string $decision_from = '';
+    #[Url] public string $decision_to = '';
+    #[Url] public string $contract_from = '';
+    #[Url] public string $contract_to = '';
+
     public function updated($name): void
     {
         $this->resetPage();
@@ -37,12 +48,25 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'center_id', 'stage_id', 'status_id', 'compliance', 'activity']);
+        $this->reset($this->filterKeys());
+        $this->resetPage();
     }
 
     public function filters(): array
     {
-        return $this->only(['search', 'center_id', 'stage_id', 'status_id', 'compliance', 'activity']);
+        return $this->only($this->filterKeys());
+    }
+
+    /** أسماء كل خصائص الفلترة، ومنها من / إلى لكل تاريخ. */
+    private function filterKeys(): array
+    {
+        $keys = ['search', 'center_id', 'stage_id', 'status_id', 'compliance', 'activity'];
+
+        foreach (array_keys(TaqninRequest::DATE_FILTERS) as $date) {
+            array_push($keys, "{$date}_from", "{$date}_to");
+        }
+
+        return $keys;
     }
 
     public function render()

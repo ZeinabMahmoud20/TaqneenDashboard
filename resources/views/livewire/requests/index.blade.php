@@ -1,4 +1,6 @@
 @php
+    $dateFilters = \App\Models\TaqninRequest::DATE_FILTERS;
+
     $activeFilters = collect([
         $search !== '' ? 'بحث' : null,
         $center_id !== '' ? 'مركز' : null,
@@ -7,6 +9,14 @@
         $compliance !== '' ? 'استيفاء' : null,
         $activity !== '' ? 'نشاط' : null,
     ])->filter()->count();
+
+    foreach (array_keys($dateFilters) as $key) {
+        if ($this->{$key.'_from'} !== '' || $this->{$key.'_to'} !== '') {
+            $activeFilters++;
+        }
+    }
+
+    $columnsCount = ($showSensitive ? 11 : 8) + count($dateFilters);
 @endphp
 
 <div class="space-y-5">
@@ -106,6 +116,25 @@
                 </select>
             </label>
         </div>
+
+        {{-- فلاتر التواريخ (من / إلى) --}}
+        <div class="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($dateFilters as $key => [$column, $title])
+                <fieldset wire:key="date-filter-{{ $key }}">
+                    <legend class="label">{{ $title }}</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="block">
+                            <span class="text-[11px] text-muted">من</span>
+                            <input type="date" wire:model.live="{{ $key }}_from" class="input">
+                        </label>
+                        <label class="block">
+                            <span class="text-[11px] text-muted">إلى</span>
+                            <input type="date" wire:model.live="{{ $key }}_to" class="input">
+                        </label>
+                    </div>
+                </fieldset>
+            @endforeach
+        </div>
     </section>
 
     {{-- الجدول --}}
@@ -126,23 +155,25 @@
                     <th>المرحلة</th>
                     <th>الموقف</th>
                     <th>الاستيفاء</th>
-                    <th>تاريخ الطلب</th>
+                    @foreach($dateFilters as [$column, $title])
+                        <th class="whitespace-nowrap">{{ $title }}</th>
+                    @endforeach
                 </tr>
                 </thead>
                 <tbody>
                 @forelse($requests as $r)
-                    <tr class="group">
+                    <tr class="group" wire:key="request-{{ $r->id }}">
                         <td>
                             <a class="inline-flex items-center gap-1.5 font-semibold text-sage-700 transition hover:text-sage-900 hover:underline" href="{{ route('requests.show', $r) }}" wire:navigate>
                                 {{ $r->request_number }}
                                 <x-icon name="chevron" class="h-3.5 w-3.5 -rotate-90 text-sage-400 opacity-0 transition group-hover:opacity-100"/>
                             </a>
                         </td>
-   
+                        @if($showSensitive)
                             <td class="whitespace-nowrap text-ink/80">{{ $r->applicant_name }}</td>
                             <td class="whitespace-nowrap tabular-nums text-muted" dir="ltr">{{ $r->national_id }}</td>
                             <td class="whitespace-nowrap tabular-nums text-muted" dir="ltr">{{ $r->mobile }}</td>
-                       
+                        @endif
                         <td class="whitespace-nowrap text-ink/80">{{ $r->center?->name ?? '—' }}</td>
                         <td class="whitespace-nowrap text-muted">{{ $r->shiakha }}</td>
                         <td class="whitespace-nowrap">
@@ -155,11 +186,13 @@
                         <td class="whitespace-nowrap text-[12px] {{ $r->compliance ? 'text-ink/80' : 'text-muted/70' }}">
                             {{ $r->compliance?->name ?? '—' }}
                         </td>
-                        <td class="whitespace-nowrap tabular-nums text-muted">{{ $r->request_date?->format('Y-m-d') }}</td>
+                        @foreach($dateFilters as [$column])
+                            <td class="whitespace-nowrap tabular-nums text-muted">{{ $r->{$column}?->format('Y-m-d') ?? '—' }}</td>
+                        @endforeach
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $showSensitive ? 11 : 8 }}">
+                        <td colspan="{{ $columnsCount }}">
                             <div class="grid place-items-center gap-2 py-14 text-center">
                                 <span class="grid h-12 w-12 place-items-center rounded-2xl bg-sage-50 text-sage-400">
                                     <x-icon name="inbox" class="h-6 w-6"/>

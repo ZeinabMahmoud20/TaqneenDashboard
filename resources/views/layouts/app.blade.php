@@ -13,7 +13,7 @@
     $user = auth()->user();
     $links = array_values(array_filter([
         ['route' => 'dashboard', 'match' => 'dashboard', 'label' => 'لوحة المتابعة', 'icon' => 'grid', 'show' => true, 'hint' => 'نظرة عامة'],
-        ['route' => 'requests.index', 'match' => 'requests.*', 'label' => 'الطلبات', 'icon' => 'document', 'show' => true, 'hint' => 'السجل التفصيلي'],
+        ['route' => 'requests.index', 'match' => 'requests.*', 'label' => 'التقارير والبيانات', 'icon' => 'document', 'show' => true, 'hint' => 'السجل التفصيلي'],
         ['route' => 'imports.index', 'match' => 'imports.*', 'label' => 'رفع الملف', 'icon' => 'upload', 'show' => $user->can('upload'), 'hint' => 'استيراد التقارير'],
         ['route' => 'manual.edit', 'match' => 'manual.*', 'label' => 'الإدخال اليدوي', 'icon' => 'pencil', 'show' => $user->can('manual_entry'), 'hint' => 'أعمدة الشيت'],
         ['route' => 'users.index', 'match' => 'users.*', 'label' => 'المستخدمون', 'icon' => 'users', 'show' => $user->can('manage_users'), 'hint' => 'الصلاحيات'],
