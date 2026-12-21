@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** جدول requests (الاسم TaqninRequest لتفادي التعارض مع Illuminate\Http\Request). */
 class TaqninRequest extends Model
 {
+    use SoftDeletes;
     protected $table = 'requests';
     protected $guarded = [];
 

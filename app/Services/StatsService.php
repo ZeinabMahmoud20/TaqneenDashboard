@@ -62,28 +62,54 @@ class StatsService
             'ratio' => $t['progress_ratio'],
             'contracted' => $t['contracted'],
             // الطلبات بلا مركز تدخل الإجمالي العام فقط
-            'overall_total' => (int) DB::table('requests')->count(),
+           'overall_total' => (int) DB::table('requests')->whereNull('deleted_at')->count(),
         ];
     }
 
     /** توزيع الطلبات على المراحل مع المواقف داخل كل مرحلة. */
-    public function stages(): Collection
-    {
-        $rows = DB::table('stages as g')
-            ->join('statuses as s', 's.stage_id', '=', 'g.id')
-            ->leftJoin('requests as r', 'r.status_id', '=', 's.id')
-            ->groupBy('g.id', 'g.code', 'g.name_ar', 'g.sort_order', 's.id', 's.name', 's.sort_order')
-            ->orderBy('g.sort_order')->orderBy('s.sort_order')
-            ->get(['g.id as stage_id', 'g.code', 'g.name_ar', 'g.sort_order', 's.id as status_id', 's.name as status_name',
-                DB::raw('COUNT(r.id) as cnt')]);
+  /** توزيع الطلبات على المراحل مع المواقف داخل كل مرحلة. */
+public function stages(): Collection
+{
+    $rows = DB::table('stages as g')
+        ->join('statuses as s', 's.stage_id', '=', 'g.id')
+        ->leftJoin('requests as r', function ($j) {
+            $j->on('r.status_id', '=', 's.id')->whereNotNull('r.center_id')
+            ->whereNull('r.deleted_at');
+        })
+        ->groupBy('g.id', 'g.code', 'g.name_ar', 'g.sort_order', 's.id', 's.code', 's.name', 's.sort_order')
+        ->get(['g.id as stage_id', 'g.code', 'g.name_ar', 'g.sort_order',
+            's.id as status_id', 's.code as status_code', 's.name as status_name', 's.sort_order as status_sort',
+            DB::raw('COUNT(r.id) as cnt')]);
 
-        return $rows->groupBy('stage_id')->map(fn ($g) => [
-            'code' => $g[0]->code,
-            'name' => $g[0]->name_ar,
-            'count' => (int) $g->sum('cnt'),
-            'statuses' => $g->map(fn ($s) => ['name' => $s->status_name, 'count' => (int) $s->cnt])->all(),
-        ])->filter(fn ($s) => $s['code'] !== 'unclassified' || $s['count'] > 0)->values();
-    }
+    // المساحة العسكرية = تدقيق الخريطة الرقمية + دراسة المساحة العسكرية + دراسة تقنين الطلب
+    $militaryCodes = ['audit_pending', 'military_study', 'military_study_legalization'];
+    $fields = ['stage_id', 'code', 'name_ar', 'sort_order'];
+
+    $pick = fn ($code) => collect($rows->firstWhere('status_code', $code))->only($fields)->all();
+    $militaryStage = $pick('military_study');
+    $auditStage = $pick('resend_after_audit'); // مرحلة «التدقيق والرفع المساحي»
+
+    $rows = $rows->map(function ($s) use ($militaryCodes, $militaryStage, $auditStage) {
+        if (in_array($s->status_code, $militaryCodes, true)) {
+            foreach ($militaryStage as $f => $v) {
+                $s->$f = $v;
+            }
+        } elseif ($s->status_code === 'send_to_military') {
+            foreach ($auditStage as $f => $v) {
+                $s->$f = $v;
+            }
+        }
+
+        return $s;
+    })->sortBy([['sort_order', 'asc'], ['status_sort', 'asc']]);
+
+    return $rows->groupBy('stage_id')->map(fn ($g) => [
+        'code' => $g->first()->code,
+        'name' => $g->first()->name_ar,
+        'count' => (int) $g->sum('cnt'),
+        'statuses' => $g->map(fn ($s) => ['name' => $s->status_name, 'count' => (int) $s->cnt])->values()->all(),
+    ])->filter(fn ($s) => $s['code'] !== 'unclassified' || $s['count'] > 0)->values();
+}
 
     /** تنبيهات جودة البيانات (v_data_checks) - الأعداد غير الصفرية فقط. */
     public function alerts(): array
@@ -113,7 +139,8 @@ class StatsService
             ->join('requests as r', 'r.id', '=', 'h.request_id')
             ->join('statuses as o', 'o.id', '=', 'h.old_status_id')
             ->join('statuses as n', 'n.id', '=', 'h.new_status_id')
-            ->where('h.batch_id', $batch->id);
+            ->where('h.batch_id', $batch->id)
+            ->whereNull('r.deleted_at');
 
         return [
             'batch' => $batch,

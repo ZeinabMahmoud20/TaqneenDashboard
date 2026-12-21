@@ -38,4 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/imports', [ImportController::class, 'store'])->middleware('can:upload')->name('imports.store');
     Route::get('/manual-entries', ManualEntriesEdit::class)->middleware('can:manual_entry')->name('manual.edit');
     Route::get('/users', Users::class)->middleware('can:manage_users')->name('users.index');
+
+    Route::get('imports/{batch}/review', [ImportController::class, 'review'])->name('imports.review');
+Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+Route::post('imports/{batch}/cancel', [ImportController::class, 'cancel'])->name('imports.cancel');
 });
