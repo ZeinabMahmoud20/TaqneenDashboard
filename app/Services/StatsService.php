@@ -119,6 +119,8 @@ public function stages(): Collection
             'post_decision_without_valid_decision' => 'طلبات «ما بعد البت» بلا قرار بت صالح (موافقة/رفض)',
             'unclassified_status' => 'طلبات بموقف غير مصنف',
             'negative_sent_to_military_centers' => 'مراكز فيها «مرسل للمساحة العسكرية» سالب (راجع الإدخال اليدوي)',
+            'unclassified_inspection' => 'طلبات معاينة غير مصنفة (بالمراكز / رفع مساحي)', // السطر الجديد
+
         ];
 
         return DB::table('v_data_checks')->get()

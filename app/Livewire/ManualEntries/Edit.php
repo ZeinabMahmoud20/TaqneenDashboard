@@ -32,7 +32,7 @@ class Edit extends Component
     /** يبدأ بقيم هذا التاريخ إن وُجدت، وإلا بقيم آخر إدخال سابق، وإلا أصفار. */
     private function load(): void
     {
-        $fields = array_keys(CenterManualEntry::FIELDS);
+        $fields = array_keys($this->fields());
         $this->rows = [];
 
         foreach (Center::orderBy('sort_order')->get() as $c) {
@@ -50,7 +50,7 @@ class Edit extends Component
         $this->authorize('manual_entry');
 
         $rules = ['entry_date' => 'required|date'];
-        foreach (array_keys(CenterManualEntry::FIELDS) as $f) {
+        foreach (array_keys($this->fields()) as $f) {
             $rules["rows.*.$f"] = 'required|integer|min:0';
         }
         $this->validate($rules, [
@@ -77,7 +77,13 @@ class Edit extends Component
     {
         return view('livewire.manual-entries.edit', [
             'centers' => Center::orderBy('sort_order')->get(),
-            'fields' => CenterManualEntry::FIELDS,
+            'fields' => $this->fields(),
         ]);
     }
+
+    private function fields(): array
+{
+    return array_diff_key(CenterManualEntry::FIELDS,
+        array_flip(['waiting_inspection_centers', 'waiting_survey_upload']));
+}
 }

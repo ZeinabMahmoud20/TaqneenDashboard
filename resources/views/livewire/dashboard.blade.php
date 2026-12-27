@@ -195,7 +195,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                @foreach($rows as $r)
+                @foreach($rows->sortBy(fn ($row) => [$row['center_id'] === null, -$row['progress_ratio']]) as $r)
                     @php
                         $isTotal = $r['center_id'] === null;
                     @endphp

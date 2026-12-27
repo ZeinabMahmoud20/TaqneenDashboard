@@ -16,6 +16,7 @@
         ['route' => 'requests.index', 'match' => 'requests.*', 'label' => 'التقارير والبيانات', 'icon' => 'document', 'show' => true, 'hint' => 'السجل التفصيلي'],
         ['route' => 'imports.index', 'match' => 'imports.*', 'label' => 'رفع الملف', 'icon' => 'upload', 'show' => $user->can('upload'), 'hint' => 'استيراد التقارير'],
         ['route' => 'manual.edit', 'match' => 'manual.*', 'label' => 'الإدخال اليدوي', 'icon' => 'pencil', 'show' => $user->can('manual_entry'), 'hint' => 'أعمدة الشيت'],
+        ['route' => 'inspection.index', 'match' => 'inspection.*', 'label' => 'تصنيف المعاينة', 'icon' => 'inbox', 'show' => true, 'hint' => 'مراكز / رفع مساحي'],
         ['route' => 'users.index', 'match' => 'users.*', 'label' => 'المستخدمون', 'icon' => 'users', 'show' => $user->can('manage_users'), 'hint' => 'الصلاحيات'],
     ], fn ($l) => $l['show']));
 @endphp
