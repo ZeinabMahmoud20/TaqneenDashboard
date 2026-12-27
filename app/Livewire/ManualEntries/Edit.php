@@ -81,9 +81,14 @@ class Edit extends Component
         ]);
     }
 
-    private function fields(): array
-{
-    return array_diff_key(CenterManualEntry::FIELDS,
-        array_flip(['waiting_inspection_centers', 'waiting_survey_upload']));
-}
+        private function fields(): array
+        {
+            return array_diff_key(CenterManualEntry::FIELDS, array_flip([
+                'waiting_inspection_centers',
+                'waiting_survey_upload',
+                'deferred_at_centers',
+                'changes_received',
+                'under_decision',
+            ]));
+        }
 }

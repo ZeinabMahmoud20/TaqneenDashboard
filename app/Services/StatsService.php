@@ -20,6 +20,7 @@ class StatsService
         'deferred_at_centers' => 'البت: إرجاء بالمراكز',
         'changes_received' => 'البت: متغيرات',
         'under_decision' => 'البت: تحت البت',
+     //   'unclassified_decision' => 'طلبات بت غير مصنفة',
         'decided_approved' => 'منتهي بالبت: مستوفي',
         'decided_rejected' => 'منتهي بالبت: غير مستوفي',
         'contracting_in_progress' => 'التعاقد: جاري',
@@ -120,7 +121,7 @@ public function stages(): Collection
             'unclassified_status' => 'طلبات بموقف غير مصنف',
             'negative_sent_to_military_centers' => 'مراكز فيها «مرسل للمساحة العسكرية» سالب (راجع الإدخال اليدوي)',
             'unclassified_inspection' => 'طلبات معاينة غير مصنفة (بالمراكز / رفع مساحي)', // السطر الجديد
-
+            'unclassified_decision' => 'طلبات بت غير مصنفة',
         ];
 
         return DB::table('v_data_checks')->get()
