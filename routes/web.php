@@ -42,9 +42,12 @@ Route::middleware('auth')->group(function () {
     Route::get('imports/{batch}/review', [ImportController::class, 'review'])->name('imports.review');
 Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
 Route::post('imports/{batch}/cancel', [ImportController::class, 'cancel'])->name('imports.cancel');
-});Route::get('/inspection', \App\Livewire\Inspection\Index::class)
+});
+Route::get('/inspection', \App\Livewire\Inspection\Index::class)
     ->middleware('auth')->name('inspection.index');
     Route::get('/decision', \App\Livewire\Decision\Index::class)
     ->middleware('auth')->name('decision.index');
 Route::get('/contracting', \App\Livewire\Contracting\Index::class)
     ->middleware('auth')->name('contracting.index');
+    Route::get('/recovery', \App\Livewire\Recovery\Index::class)
+    ->middleware('auth')->name('recovery.index');
