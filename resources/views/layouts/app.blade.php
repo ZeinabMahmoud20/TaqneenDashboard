@@ -18,6 +18,7 @@
         ['route' => 'manual.edit', 'match' => 'manual.*', 'label' => 'الإدخال اليدوي', 'icon' => 'pencil', 'show' => $user->can('manual_entry'), 'hint' => 'أعمدة الشيت'],
         ['route' => 'inspection.index', 'match' => 'inspection.*', 'label' => 'تصنيف المعاينة', 'icon' => 'inbox', 'show' => true, 'hint' => 'مراكز / رفع مساحي'],
         ['route' => 'decision.index', 'match' => 'decision.*', 'label' => 'تصنيف البت', 'icon' => 'document', 'show' => true, 'hint' => 'إرجاء / متغيرات / تحت البت'],
+        ['route' => 'contracting.index', 'match' => 'contracting.*', 'label' => 'التعاقد الجاري', 'icon' => 'pencil', 'show' => true, 'hint' => 'مستوفي / جاري'],
         ['route' => 'users.index', 'match' => 'users.*', 'label' => 'المستخدمون', 'icon' => 'users', 'show' => $user->can('manage_users'), 'hint' => 'الصلاحيات'],
     ], fn ($l) => $l['show']));
 @endphp

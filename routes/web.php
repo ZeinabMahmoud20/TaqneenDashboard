@@ -46,3 +46,5 @@ Route::post('imports/{batch}/cancel', [ImportController::class, 'cancel'])->name
     ->middleware('auth')->name('inspection.index');
     Route::get('/decision', \App\Livewire\Decision\Index::class)
     ->middleware('auth')->name('decision.index');
+Route::get('/contracting', \App\Livewire\Contracting\Index::class)
+    ->middleware('auth')->name('contracting.index');

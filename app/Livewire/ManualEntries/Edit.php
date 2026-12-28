@@ -89,6 +89,8 @@ class Edit extends Component
                 'deferred_at_centers',
                 'changes_received',
                 'under_decision',
+                'contracting_in_progress',
+                
             ]));
         }
 }
