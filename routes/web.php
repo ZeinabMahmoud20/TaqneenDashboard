@@ -25,10 +25,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
     Route::get('/requests', RequestsIndex::class)->name('requests.index');
-    Route::get('/requests/export', fn (Request $r) => Excel::download(
-        new RequestsExport($r->only(['search', 'center_id', 'stage_id', 'status_id', 'compliance', 'activity'])),
+    Route::get('/requests/export', function (Request $r) {
+    $keys = ['search', 'center_id', 'stage_id', 'status_id', 'compliance', 'activity'];
+
+    foreach (array_keys(\App\Models\TaqninRequest::DATE_FILTERS) as $date) {
+        array_push($keys, "{$date}_from", "{$date}_to");
+    }
+
+    return Excel::download(
+        new RequestsExport($r->only($keys)),
         'requests-'.now()->format('Y-m-d').'.xlsx'
-    ))->middleware('can:export')->name('requests.export');
+    );
+})->middleware('can:export')->name('requests.export');
+
     Route::get('/requests/{taqninRequest}', RequestShow::class)->name('requests.show');
 
     Route::get('/export/stats', fn () => Excel::download(new StatsExport, 'stats-168-'.now()->format('Y-m-d').'.xlsx'))

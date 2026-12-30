@@ -37,7 +37,11 @@
             'tone' => 'bg-sand-100 text-sand-700',
             'glow' => 'from-sand-300/50 to-sand-50',
         ],
+        
     ];
+    $columns = collect($columns)
+    ->reject(fn ($title) => trim($title) === 'منتظر البت')
+    ->all();
 @endphp
 
 <div class="space-y-6">
