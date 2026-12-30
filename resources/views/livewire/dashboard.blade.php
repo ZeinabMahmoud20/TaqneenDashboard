@@ -223,9 +223,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="border-t border-line bg-canvas/50 px-5 py-3 text-[11px] leading-relaxed text-muted">
-            الأعمدة F وG وI وJ وK وN وP من الإدخال اليدوي (آخر إدخال لكل مركز)، وعمود «مرسل للمساحة العسكرية» هو الباقي بمعادلة الشيت.
-        </p>
+
     </section>
 
     <div class="grid gap-4 lg:grid-cols-2">
