@@ -1,16 +1,6 @@
 <div dir="rtl" class="space-y-4">
-    @php($missing = $summary->sum('unclassified'))
 
-    {{-- التنبيه --}}
-    <div role="{{ $missing ? 'alert' : 'status' }}" class="fade-up card flex items-center gap-2 px-4 py-3 text-sm" style="--i:0">
-        @if ($missing)
-            <span class="chip chip-sm bg-sand-50 text-sand-700">{{ $missing }} غير مصنف</span>
-            <span class="text-ink/80">مجموع الإدخالات لا يساوي منتظر المعاينة بالمنظومة.</span>
-        @else
-            <span class="chip chip-sm bg-sage-100 text-sage-700">مكتمل</span>
-            <span class="text-ink/80">كل الطلبات مصنفة.</span>
-        @endif
-    </div>
+
 
     {{-- ملخص المراكز --}}
     <section class="fade-up card overflow-hidden" style="--i:1">
@@ -22,7 +12,7 @@
                     <th>بالمنظومة</th>
                     <th>بالمراكز</th>
                     <th>الرفع المساحي</th>
-                    <th>غير مصنف</th>
+                    
                 </tr>
                 </thead>
                 <tbody>
@@ -32,20 +22,28 @@
                         <td class="tabular-nums text-ink/80">{{ $s->total }}</td>
                         <td class="tabular-nums text-muted">{{ $s->at_center }}</td>
                         <td class="tabular-nums text-muted">{{ $s->survey }}</td>
-                        <td>
-                            <span class="chip chip-sm tabular-nums {{ $s->unclassified ? 'bg-sand-50 text-sand-700' : 'bg-sage-100 text-sage-700' }}">{{ $s->unclassified }}</span>
-                        </td>
+
                     </tr>
                 @endforeach
                 </tbody>
+                <tfoot>
+                    <tr class="border-t-2 border-line bg-sage-50 font-bold text-ink">
+                        <td class="whitespace-nowrap">الإجمالي</td>
+                        <td class="tabular-nums">{{ $summary->sum('total') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('at_center') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('survey') }}</td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </section>
 
     {{-- الفلاتر --}}
 <section class="fade-up card flex flex-wrap items-center gap-4 px-4 py-3" style="--i:2">
-    <input type="search" wire:model.live.debounce.400ms="search" inputmode="numeric"
-           class="rounded-lg border-line text-sm" placeholder="بحث برقم الطلب" aria-label="بحث برقم الطلب">
+    <input type="search" wire:model.live.debounce.400ms="search"
+        class="rounded-lg border-line text-sm"
+        placeholder="بحث برقم الطلب أو اسم مقدم الطلب"
+        aria-label="بحث برقم الطلب أو اسم مقدم الطلب">
 
     <select wire:model.live="center" class="rounded-lg border-line text-sm" aria-label="المركز">
         <option value="">كل المراكز</option>
@@ -58,7 +56,6 @@
         <option value="">الكل</option>
         <option value="center">منتظر المعاينة بالمراكز</option>
         <option value="survey">منتظر الرفع المساحي</option>
-        <option value="none">غير مصنف</option>
     </select>
 </section>
 
@@ -94,11 +91,10 @@
                         </td>
                         <td class="whitespace-nowrap">
                             <select class="min-w-48 rounded-lg border-line text-[12px]" aria-label="حالة الطلب {{ $r->request_number }}"
-                                    wire:change="choose({{ $r->request_id }}, $event.target.value)">
-                                <option value="">اختر</option>
-                                <option value="center" @selected($r->choice === 'center')>منتظر المعاينة بالمراكز</option>
-                                <option value="survey" @selected($r->choice === 'survey')>منتظر الرفع المساحي</option>
-                            </select>
+                                wire:change="choose({{ $r->request_id }}, $event.target.value)">
+                            <option value="center" @selected($r->choice !== 'survey')>منتظر المعاينة بالمراكز</option>
+                            <option value="survey" @selected($r->choice === 'survey')>منتظر الرفع المساحي</option>
+                        </select>
                         </td>
                         <td class="whitespace-nowrap text-[12px] text-muted">
                             {{ $r->user_name ?? '—' }}
@@ -119,6 +115,7 @@
                     </tr>
                 @endforelse
                 </tbody>
+                
             </table>
         </div>
 

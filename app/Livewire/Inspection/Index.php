@@ -24,26 +24,25 @@ public function updated(string $property): void
     }
 }
 
-    public function choose(int $requestId, string $value): void
-    {
-        abort_unless(auth()->check() && in_array($value, ['', 'center', 'survey'], true), 403);
+public function choose(int $requestId, string $value): void
+{
+    abort_unless(auth()->check() && in_array($value, ['center', 'survey'], true), 403);
 
-        $current = DB::table('v_inspection_requests')->where('request_id', $requestId)->first();
-        $choice = $value ?: null;
+    $current = DB::table('v_inspection_requests')->where('request_id', $requestId)->first();
 
-        // الطلب خرج من الحالة، أو لم يتغير الاختيار
-        if (! $current || $current->choice === $choice) {
-            return;
-        }
-
-        DB::table('request_inspection_choices')->insert([
-            'request_id' => $requestId,
-            'status_history_id' => $current->history_id,
-            'choice' => $choice,
-            'user_id' => auth()->id(),
-            'created_at' => now(),
-        ]);
+    // الطلب خرج من الحالة، أو لم يتغير الاختيار
+    if (! $current || ($current->choice ?? 'center') === $value) {
+        return;
     }
+
+    DB::table('request_inspection_choices')->insert([
+        'request_id' => $requestId,
+        'status_history_id' => $current->history_id,
+        'choice' => $value,
+        'user_id' => auth()->id(),
+        'created_at' => now(),
+    ]);
+}
 
     public function render()
     {
@@ -52,9 +51,8 @@ public function updated(string $property): void
             ->groupBy('c.id', 'c.name', 'c.sort_order')
             ->orderBy('c.sort_order')
             ->selectRaw("c.name, count(*) as total,
-                sum(case when i.choice = 'center' then 1 else 0 end) as at_center,
-                sum(case when i.choice = 'survey' then 1 else 0 end) as survey,
-                sum(case when i.choice is null then 1 else 0 end) as unclassified")
+                sum(case when i.choice = 'survey' then 0 else 1 end) as at_center,
+                sum(case when i.choice = 'survey' then 1 else 0 end) as survey")
             ->get();
 
             $requests = DB::table('v_inspection_requests as i')
@@ -62,9 +60,13 @@ public function updated(string $property): void
                 ->leftJoin('centers as c', 'c.id', '=', 'i.center_id')
                 ->leftJoin('users as u', 'u.id', '=', 'i.user_id')
                 ->when($this->center !== '', fn ($q) => $q->where('i.center_id', $this->center))
-                ->when(trim($this->search) !== '', fn ($q) => $q->where('r.request_number', 'like', '%'.addcslashes(trim($this->search), '%_\\').'%'))
-                ->when(in_array($this->choiceFilter, ['center', 'survey'], true), fn ($q) => $q->where('i.choice', $this->choiceFilter))
-                ->when($this->choiceFilter === 'none', fn ($q) => $q->whereNull('i.choice'))                ->orderBy('c.sort_order')->orderBy('r.request_number')
+                ->when(trim($this->search) !== '', function ($q) {
+                    $term = '%'.addcslashes(trim($this->search), '%_\\').'%';
+
+                    $q->where(fn ($w) => $w->where('r.request_number', 'like', $term)
+                        ->orWhere('r.applicant_name', 'like', $term));
+                })                ->when(in_array($this->choiceFilter, ['center', 'survey'], true),
+                fn ($q) => $q->whereRaw("coalesce(i.choice, 'center') = ?", [$this->choiceFilter]))                ->orderBy('c.sort_order')->orderBy('r.request_number')
                 // السطر دا هو اللي هيتغير
                 ->select('i.*', 'r.request_number', 'r.applicant_name', 'r.shiakha', 'r.activity',
                     'c.name as center_name', 'u.name as user_name')

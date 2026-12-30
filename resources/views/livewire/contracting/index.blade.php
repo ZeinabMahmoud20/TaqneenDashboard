@@ -28,6 +28,15 @@
                     </tr>
                 @endforeach
                 </tbody>
+                   <tfoot>
+                    <tr class="border-t-2 border-line bg-sage-50 font-bold text-ink">
+                        <td class="whitespace-nowrap">الإجمالي</td>
+                        <td class="tabular-nums">{{ $summary->sum('total') - $summary->sum('contracting') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('contracting') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('total') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('changed') }}</td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </section>

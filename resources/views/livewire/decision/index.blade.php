@@ -34,6 +34,19 @@
                     </tr>
                 @endforeach
                 </tbody>
+                                <tfoot>
+                    <tr class="border-t-2 border-line bg-sage-50 font-bold text-ink">
+                        <td class="whitespace-nowrap">الإجمالي</td>
+                        <td class="tabular-nums">{{ $summary->sum('deferred') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('changes') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('under_decision') }}</td>
+                        <td class="tabular-nums">{{ $summary->sum('total') }}</td>
+                        <td>
+                            @php($unclassified = $summary->sum('unclassified'))
+                            <span class="chip chip-sm tabular-nums {{ $unclassified ? 'bg-sand-50 text-sand-700' : 'bg-sage-100 text-sage-700' }}">{{ $unclassified }}</span>
+                        </td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </section>
