@@ -46,6 +46,8 @@ public function choose(int $requestId, string $value): void
 
     public function render()
     {
+        $this->applyDefaultChoice();
+        
         $summary = DB::table('v_inspection_requests as i')
             ->leftJoin('centers as c', 'c.id', '=', 'i.center_id')
             ->groupBy('c.id', 'c.name', 'c.sort_order')
@@ -78,4 +80,18 @@ public function choose(int $requestId, string $value): void
             'centers' => Center::orderBy('sort_order')->get(),
         ]);
     }
+
+    private function applyDefaultChoice(): void
+{
+    if (! auth()->check()) {
+        return;
+    }
+
+    DB::table('request_inspection_choices')->insertUsing(
+        ['request_id', 'status_history_id', 'choice', 'user_id', 'created_at'],
+        DB::table('v_inspection_requests')
+            ->whereNull('choice')
+            ->selectRaw('request_id, history_id, ?, ?, ?', ['center', auth()->id(), now()])
+    );
+}
 }

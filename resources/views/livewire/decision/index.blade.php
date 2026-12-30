@@ -5,7 +5,7 @@
         <span class="chip chip-sm {{ $missing ? 'bg-sand-50 text-sand-700' : 'bg-sage-100 text-sage-700' }}">{{ $missing ? $missing.' غير مصنف' : 'مكتمل' }}</span>
         <span class="text-ink/80">{{ $missing ? 'مجموع التصنيفات لا يساوي منتظر البت بالموقف.' : 'كل طلبات البت مصنفة.' }}</span>
         @if (session('ok'))
-            <span class="text-sage-700">{{ session('ok') }}</span>
+            <div class="fade-up card px-4 py-3 text-sm text-sage-700" style="--i:0">{{ session('ok') }}</div>
         @endif
     </div>
 
@@ -19,7 +19,6 @@
                         <th>{{ $label }}</th>
                     @endforeach
                     <th>منتظر البت</th>
-                    <th>غير مصنف</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -30,7 +29,6 @@
                         <td class="tabular-nums text-muted">{{ $s->changes }}</td>
                         <td class="tabular-nums text-muted">{{ $s->under_decision }}</td>
                         <td class="tabular-nums text-ink/80">{{ $s->total }}</td>
-                        <td><span class="chip chip-sm tabular-nums {{ $s->unclassified ? 'bg-sand-50 text-sand-700' : 'bg-sage-100 text-sage-700' }}">{{ $s->unclassified }}</span></td>
                     </tr>
                 @endforeach
                 </tbody>
@@ -41,10 +39,7 @@
                         <td class="tabular-nums">{{ $summary->sum('changes') }}</td>
                         <td class="tabular-nums">{{ $summary->sum('under_decision') }}</td>
                         <td class="tabular-nums">{{ $summary->sum('total') }}</td>
-                        <td>
-                            @php($unclassified = $summary->sum('unclassified'))
-                            <span class="chip chip-sm tabular-nums {{ $unclassified ? 'bg-sand-50 text-sand-700' : 'bg-sage-100 text-sage-700' }}">{{ $unclassified }}</span>
-                        </td>
+
                     </tr>
                 </tfoot>
             </table>
@@ -65,7 +60,6 @@
             @foreach ($choices as $key => $label)
                 <option value="{{ $key }}">{{ $label }}</option>
             @endforeach
-            <option value="none">غير مصنف</option>
         </select>
     </section>
 
@@ -114,7 +108,7 @@
                                     wire:change="choose({{ $r->request_id }}, $event.target.value)">
                                 <option value="">اختر</option>
                                 @foreach ($choices as $key => $label)
-                                    <option value="{{ $key }}" @selected($r->choice === $key)>{{ $label }}</option>
+                                    <option value="{{ $key }}" @selected(($r->choice ?? 'changes') === $key)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </td>

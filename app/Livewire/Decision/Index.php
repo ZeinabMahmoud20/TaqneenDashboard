@@ -84,15 +84,16 @@ class Index extends Component
 
     public function render()
     {
+         $this->applyDefaultChoice();
+
         $summary = DB::table('v_decision_requests as d')
             ->leftJoin('centers as c', 'c.id', '=', 'd.center_id')
             ->groupBy('c.id', 'c.name', 'c.sort_order')
             ->orderBy('c.sort_order')
             ->selectRaw("c.name, count(*) as total,
                 sum(case when d.choice = 'deferred' then 1 else 0 end) as deferred,
-                sum(case when d.choice = 'changes' then 1 else 0 end) as changes,
-                sum(case when d.choice = 'under_decision' then 1 else 0 end) as under_decision,
-                sum(case when d.choice is null then 1 else 0 end) as unclassified")
+                sum(case when coalesce(d.choice, 'changes') = 'changes' then 1 else 0 end) as changes,
+                sum(case when d.choice = 'under_decision' then 1 else 0 end) as under_decision")
             ->get();
 
         $search = addcslashes(trim($this->search), '%_\\');
@@ -103,8 +104,7 @@ class Index extends Component
             ->leftJoin('users as u', 'u.id', '=', 'd.user_id')
             ->when($search !== '', fn ($q) => $q->where('r.request_number', 'like', "%{$search}%"))
             ->when($this->center !== '', fn ($q) => $q->where('d.center_id', $this->center))
-            ->when(isset(self::CHOICES[$this->choiceFilter]), fn ($q) => $q->where('d.choice', $this->choiceFilter))
-            ->when($this->choiceFilter === 'none', fn ($q) => $q->whereNull('d.choice'))
+            ->when(isset(self::CHOICES[$this->choiceFilter]), fn ($q) => $q->whereRaw("coalesce(d.choice, 'changes') = ?", [$this->choiceFilter]))
             ->orderBy('c.sort_order')->orderBy('r.request_number')
             ->select('d.*', 'r.request_number', 'r.applicant_name', 'r.shiakha', 'r.activity',
                 'c.name as center_name', 'u.name as user_name')
@@ -117,4 +117,18 @@ class Index extends Component
             'choices' => self::CHOICES,
         ]);
     }
+
+private function applyDefaultChoice(): void
+{
+    if (! auth()->check()) {
+        return;
+    }
+
+    DB::table('request_inspection_choices')->insertUsing(
+        ['request_id', 'status_history_id', 'choice', 'user_id', 'created_at'],
+        DB::table('v_decision_requests')
+            ->whereNull('choice')
+            ->selectRaw('request_id, history_id, ?, ?, ?', ['changes', auth()->id(), now()])
+    );
+}
 }
