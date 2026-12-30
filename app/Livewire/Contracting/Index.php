@@ -88,14 +88,20 @@ class Index extends Component
                 sum(case when {$changed} then 1 else 0 end) as changed")
             ->get();
 
-        $search = addcslashes(trim($this->search), '%_\\');
-
+        $words = preg_split('/\s+/u', trim($this->search), -1, PREG_SPLIT_NO_EMPTY);
         $requests = DB::table('v_contracting_requests as v')
             ->join('requests as r', 'r.id', '=', 'v.request_id')
             ->leftJoin('centers as c', 'c.id', '=', 'v.center_id')
             ->leftJoin('users as u', 'u.id', '=', 'v.user_id')
-            ->when($search !== '', fn ($q) => $q->where('r.request_number', 'like', "%{$search}%"))
-            ->when($this->center !== '', fn ($q) => $q->where('v.center_id', $this->center))
+            ->where(function ($q) use ($words) {
+                foreach ($words as $word) {
+                    $like = '%'.addcslashes($word, '%_\\').'%';
+
+                    $q->where(fn ($w) => $w
+                        ->where('r.request_number', 'like', $like)
+                        ->orWhere('r.applicant_name', 'like', $like));
+                }
+            })            ->when($this->center !== '', fn ($q) => $q->where('v.center_id', $this->center))
             ->when($this->filter === 'approved', fn ($q) => $q->whereNull('v.choice'))
             ->when($this->filter === 'contracting', fn ($q) => $q->where('v.choice', 'contracting'))
             ->when($this->filter === 'changed', fn ($q) => $q->whereRaw($changed))

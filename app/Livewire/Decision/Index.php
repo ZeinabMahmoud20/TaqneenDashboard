@@ -96,13 +96,24 @@ class Index extends Component
                 sum(case when d.choice = 'under_decision' then 1 else 0 end) as under_decision")
             ->get();
 
-        $search = addcslashes(trim($this->search), '%_\\');
+$words = preg_split('/\s+/u', trim($this->search), -1, PREG_SPLIT_NO_EMPTY);
 
-        $requests = DB::table('v_decision_requests as d')
-            ->join('requests as r', 'r.id', '=', 'd.request_id')
-            ->leftJoin('centers as c', 'c.id', '=', 'd.center_id')
-            ->leftJoin('users as u', 'u.id', '=', 'd.user_id')
-            ->when($search !== '', fn ($q) => $q->where('r.request_number', 'like', "%{$search}%"))
+$normalize = fn (string $s) => str_replace(['أ', 'إ', 'آ', 'ة', 'ى'], ['ا', 'ا', 'ا', 'ه', 'ي'], $s);
+$name = "replace(replace(replace(replace(replace(r.applicant_name, 'أ', 'ا'), 'إ', 'ا'), 'آ', 'ا'), 'ة', 'ه'), 'ى', 'ي')";
+
+$requests = DB::table('v_decision_requests as d')
+    ->join('requests as r', 'r.id', '=', 'd.request_id')
+    ->leftJoin('centers as c', 'c.id', '=', 'd.center_id')
+    ->leftJoin('users as u', 'u.id', '=', 'd.user_id')
+    ->where(function ($q) use ($words, $normalize, $name) {
+        foreach ($words as $word) {
+            $word = addcslashes($word, '%_\\');
+
+                $q->where(fn ($w) => $w
+                    ->where('r.request_number', 'like', "%{$word}%")
+                    ->orWhereRaw("{$name} like ?", ['%'.$normalize($word).'%']));
+            }
+            })
             ->when($this->center !== '', fn ($q) => $q->where('d.center_id', $this->center))
             ->when(isset(self::CHOICES[$this->choiceFilter]), fn ($q) => $q->whereRaw("coalesce(d.choice, 'changes') = ?", [$this->choiceFilter]))
             ->orderBy('c.sort_order')->orderBy('r.request_number')

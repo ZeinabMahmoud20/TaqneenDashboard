@@ -85,13 +85,20 @@ class Index extends Component
             ->selectRaw('c.name, count(*) as total')
             ->get();
 
-        $search = addcslashes(trim($this->search), '%_\\');
-
+$words = preg_split('/\s+/u', trim($this->search), -1, PREG_SPLIT_NO_EMPTY);
         $requests = DB::table('v_recovery_requests as v')
             ->join('requests as r', 'r.id', '=', 'v.request_id')
             ->leftJoin('centers as c', 'c.id', '=', 'v.center_id')
             ->leftJoin('users as u', 'u.id', '=', 'v.user_id')
-            ->when($search !== '', fn ($q) => $q->where('r.request_number', 'like', "%{$search}%"))
+            ->where(function ($q) use ($words) {
+    foreach ($words as $word) {
+        $like = '%'.addcslashes($word, '%_\\').'%';
+
+        $q->where(fn ($w) => $w
+            ->where('r.request_number', 'like', $like)
+            ->orWhere('r.applicant_name', 'like', $like));
+    }
+})
             ->when($this->center !== '', fn ($q) => $q->where('v.center_id', $this->center))
             ->when($this->filter !== '', fn ($q) => $q->where('v.is_waiting', (int) $this->filter))
             ->orderByDesc('v.is_waiting')->orderBy('c.sort_order')->orderBy('r.request_number')

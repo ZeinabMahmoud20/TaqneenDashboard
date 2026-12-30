@@ -42,8 +42,8 @@
     </section>
 
     <section class="card flex flex-wrap items-center gap-4 px-4 py-3">
-        <input type="search" wire:model.live.debounce.400ms="search" inputmode="numeric"
-               class="rounded-lg border-line text-sm" placeholder="بحث برقم الطلب" aria-label="بحث برقم الطلب">
+        <input type="search" wire:model.live.debounce.400ms="search"
+       class="rounded-lg border-line text-sm" placeholder="بحث برقم الطلب أو الاسم" aria-label="بحث برقم الطلب أو الاسم">
         <select wire:model.live="center" class="rounded-lg border-line text-sm" aria-label="المركز">
             <option value="">كل المراكز</option>
             @foreach ($centers as $c)
