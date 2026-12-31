@@ -6,8 +6,6 @@
             #print-area, #print-area * { visibility: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             #print-area { position: absolute; inset: 0 0 auto 0; }
             #print-area .no-print { display: none !important; }
-            #print-area .overflow-x-auto { overflow: visible !important; }
-            #print-area .min-w-max { min-width: 0 !important; flex-wrap: wrap; }
             #print-area .print-panel { display: block !important; break-inside: avoid; }
             #print-area li, #print-area button { break-inside: avoid; }
         }
@@ -33,25 +31,25 @@
         @if($centers->isEmpty())
             <p class="py-10 text-center text-sm text-muted">لا توجد بيانات بعد. ارفع تقرير Excel لعرض نسب المراكز.</p>
         @else
-            <div class="overflow-x-auto p-5">
-                <ul class="flex min-w-max items-start gap-3">
+            <div class="p-3">
+                <ul class="flex w-full items-start">
                     @foreach($centers as $c)
-                        <li class="flex w-20 flex-col items-center gap-2 text-center">
-                            <b class="text-xs tabular-nums text-ink">{{ number_format($c['percent'], 1) }}%</b>
+                        <li class="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
+                            <b class="text-[11px] tabular-nums text-ink">{{ number_format($c['percent'], 1) }}%</b>
 
                             <div class="relative h-64 w-full" role="img"
                                  aria-label="{{ $c['name'] }}: {{ number_format($c['percent'], 1) }}%">
-                                <div class="absolute inset-y-0 left-1/2 flex w-8 -translate-x-1/2 items-end overflow-hidden rounded-t-lg bg-sage-50">
+                                <div class="absolute inset-y-0 left-1/2 flex w-4/5 -translate-x-1/2 items-end overflow-hidden rounded-t-lg bg-sage-50">
                                     <div class="w-full rounded-t-lg bg-sage-500" style="height: {{ max(0, min(100, $c['percent'])) }}%"></div>
                                 </div>
-                                <span class="absolute -inset-x-1.5 h-0.5 bg-clay-600"
+                                <span class="absolute inset-x-0 h-0.5 bg-clay-600"
                                       style="bottom: {{ max(0, min(100, $overall)) }}%"
                                       title="النسبة العامة {{ number_format($overall, 1) }}%"></span>
                             </div>
 
-                            <span class="text-xs font-semibold text-ink">{{ $c['name'] }}</span>
+                            <span class="w-full break-words text-[11px] font-semibold text-ink">{{ $c['name'] }}</span>
                             @if($c['finished'] !== null && $c['total'] !== null)
-                                <span class="text-[11px] tabular-nums text-muted">{{ number_format($c['finished']) }} من {{ number_format($c['total']) }}</span>
+                                <span class="w-full text-[10px] tabular-nums text-muted">{{ number_format($c['finished']) }} من {{ number_format($c['total']) }}</span>
                             @endif
                         </li>
                     @endforeach
@@ -75,19 +73,19 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto p-5">
-            <div class="flex min-w-max items-start gap-4">
+        <div class="p-3">
+            <div class="flex w-full items-start">
                 @foreach($centers as $i => $c)
-                    <button type="button" class="rounded-xl p-2 text-center hover:bg-sage-50 focus-visible:outline-2"
+                    <button type="button" class="min-w-0 flex-1 border-l border-line px-px py-2 text-center last:border-l-0 hover:bg-sage-50 focus-visible:outline-2"
                             x-on:click="selected = selected === {{ $i }} ? null : {{ $i }}"
                             x-bind:class="selected === {{ $i }} && 'bg-sage-50 ring-1 ring-sage-300'"
                             x-bind:aria-pressed="selected === {{ $i }}">
-                        <span class="flex h-56 items-end justify-center gap-1">
+                        <span class="flex h-56 w-full items-end">
                             @foreach($series as $k => $s)
-                                <span class="w-3 rounded-t" style="height: {{ max(0, $c['counts'][$k]) / $max * 100 }}%; background: {{ $s['color'] }}"></span>
+                                <span class="min-w-0 flex-1 rounded-t" style="height: {{ max(0, $c['counts'][$k]) / $max * 100 }}%; background: {{ $s['color'] }}"></span>
                             @endforeach
                         </span>
-                        <span class="mt-2 block text-xs font-semibold text-ink">{{ $c['name'] }}</span>
+                        <span class="mt-2 block break-words text-[11px] font-semibold text-ink">{{ $c['name'] }}</span>
                     </button>
                 @endforeach
             </div>
