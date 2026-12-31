@@ -52,6 +52,64 @@ class StatsService
         return $total;
     }
 
+    /** Status codes counted as completed (same formula as progress_ratio in v_stats_168). */
+    public const DONE_STATUS_CODES = ['finished_contract', 'finished_recovery', 'finished_benefit', 'closed'];
+
+    /**
+     * Completion percentage per center (sorted descending by ratio) + total row,
+     * with an optional filter on the request received date (received_at).
+     *
+     * @return array{centers: Collection<int, array>, total: array}
+     */
+    public function completionByCenter(?string $from = null, ?string $to = null): array
+    {
+        $placeholders = implode(',', array_fill(0, count(self::DONE_STATUS_CODES), '?'));
+
+        $stats = DB::table('requests as r')
+            ->join('statuses as s', 's.id', '=', 'r.status_id')
+            ->whereNotNull('r.center_id')
+            ->whereNull('r.deleted_at')
+            ->when($from, fn ($q) => $q->whereDate('r.received_at', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('r.received_at', '<=', $to))
+            ->groupBy('r.center_id')
+            ->selectRaw("r.center_id, COUNT(*) as total_requests, SUM(s.code IN ({$placeholders})) as completed", self::DONE_STATUS_CODES)
+            ->get()->keyBy('center_id');
+
+        $centers = DB::table('centers')->orderBy('sort_order')->orderBy('id')->get()
+            ->map(function ($c) use ($stats) {
+                $total = (int) ($stats[$c->id]->total_requests ?? 0);
+                $completed = (int) ($stats[$c->id]->completed ?? 0);
+
+                return [
+                    'center_id' => $c->id,
+                    'center_name' => $c->name,
+                    'total' => $total,
+                    'completed' => $completed,
+                    'remaining' => $total - $completed,
+                    'ratio' => $total > 0 ? $completed / $total : 0.0,
+                ];
+            });
+
+        $totalAll = (int) $centers->sum('total');
+        $completedAll = (int) $centers->sum('completed');
+
+        return [
+            'centers' => $centers->sortBy([
+                ['ratio', 'desc'],
+                ['total', 'desc'],
+                ['center_name', 'asc'],
+            ])->values(),
+            'total' => [
+                'center_id' => null,
+                'center_name' => 'الإجمالي',
+                'total' => $totalAll,
+                'completed' => $completedAll,
+                'remaining' => $totalAll - $completedAll,
+                'ratio' => $totalAll > 0 ? $completedAll / $totalAll : 0.0,
+            ],
+        ];
+    }
+
     public function kpis(): array
     {
         $t = $this->centerRows()->last();

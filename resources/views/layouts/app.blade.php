@@ -13,6 +13,8 @@
     $user = auth()->user();
     $links = array_values(array_filter([
         ['route' => 'dashboard', 'match' => 'dashboard', 'label' => 'لوحة المتابعة', 'icon' => 'grid', 'show' => true, 'hint' => 'نظرة عامة'],
+      //  ['route' => 'completion.index', 'match' => 'completion.*', 'label' => 'نسبة الإنجاز', 'icon' => 'chart', 'show' => true, 'hint' => 'رسم بياني لكل مركز'],
+        ['route' => 'centers.progress', 'match' => 'centers.progress', 'label' => 'نسبة الإنجاز بالمراكز', 'icon' => 'chart', 'show' => true, 'hint' => 'مقارنة المراكز'],
         ['route' => 'requests.index', 'match' => 'requests.*', 'label' => 'التقارير والبيانات', 'icon' => 'document', 'show' => true, 'hint' => 'السجل التفصيلي'],
         ['route' => 'imports.index', 'match' => 'imports.*', 'label' => 'رفع الملف', 'icon' => 'upload', 'show' => $user->can('upload'), 'hint' => 'استيراد التقارير'],
    //     ['route' => 'manual.edit', 'match' => 'manual.*', 'label' => 'الإدخال اليدوي', 'icon' => 'pencil', 'show' => $user->can('manual_entry'), 'hint' => 'أعمدة الشيت'],

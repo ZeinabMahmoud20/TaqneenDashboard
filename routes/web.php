@@ -1,10 +1,12 @@
 <?php
 
+use App\Exports\CompletionExport;
 use App\Exports\RequestsExport;
 use App\Exports\StatsExport;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ImportController;
 use App\Livewire\Admin\Users;
+use App\Livewire\Completion\Index as CompletionIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\Imports\Index as ImportsIndex;
 use App\Livewire\ManualEntries\Edit as ManualEntriesEdit;
@@ -23,6 +25,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/', Dashboard::class)->name('dashboard');
+
+    Route::get('/centers-progress', \App\Livewire\CentersProgress::class)
+    ->name('centers.progress');
+
+    Route::get('/completion', CompletionIndex::class)->name('completion.index');
+    Route::get('/completion/export', function (Request $r) {
+        $date = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) === 1 ? $v : null;
+
+        return Excel::download(
+            new CompletionExport($date($r->query('from')), $date($r->query('to'))),
+            'completion-'.now()->format('Y-m-d').'.xlsx'
+        );
+    })->middleware('can:export')->name('completion.export');
 
     Route::get('/requests', RequestsIndex::class)->name('requests.index');
     Route::get('/requests/export', function (Request $r) {
