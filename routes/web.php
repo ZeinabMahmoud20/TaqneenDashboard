@@ -5,6 +5,7 @@ use App\Exports\RequestsExport;
 use App\Exports\StatsExport;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\PaymentImportController;
 use App\Livewire\Admin\Users;
 use App\Livewire\Completion\Index as CompletionIndex;
 use App\Livewire\Dashboard;
@@ -15,6 +16,8 @@ use App\Livewire\Requests\Show as RequestShow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Livewire\Payments\Index as PaymentsIndex;
+
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
@@ -75,3 +78,6 @@ Route::get('/contracting', \App\Livewire\Contracting\Index::class)
     ->middleware('auth')->name('contracting.index');
     Route::get('/recovery', \App\Livewire\Recovery\Index::class)
     ->middleware('auth')->name('recovery.index');
+
+    Route::get('/payments', PaymentsIndex::class)->middleware('can:upload')->name('payments.index');
+Route::post('/payments', [PaymentImportController::class, 'store'])->middleware('can:upload')->name('payments.store');

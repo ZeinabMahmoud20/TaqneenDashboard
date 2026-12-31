@@ -58,4 +58,5 @@ class TaqninRequest extends Model
 
         return $q;
     }
+    public function payments() { return $this->hasMany(RequestPayment::class, 'request_id'); }
 }

@@ -17,6 +17,7 @@
         ['route' => 'centers.progress', 'match' => 'centers.progress', 'label' => 'نسبة الإنجاز بالمراكز', 'icon' => 'chart', 'show' => true, 'hint' => 'مقارنة المراكز'],
         ['route' => 'requests.index', 'match' => 'requests.*', 'label' => 'التقارير والبيانات', 'icon' => 'document', 'show' => true, 'hint' => 'السجل التفصيلي'],
         ['route' => 'imports.index', 'match' => 'imports.*', 'label' => 'رفع الملف', 'icon' => 'upload', 'show' => $user->can('upload'), 'hint' => 'استيراد التقارير'],
+        ['route' => 'payments.index', 'match' => 'payments.*', 'label' => 'رفع الرسوم', 'icon' => 'upload', 'show' => $user->can('upload'), 'hint' => 'سداد الطلبات'],
    //     ['route' => 'manual.edit', 'match' => 'manual.*', 'label' => 'الإدخال اليدوي', 'icon' => 'pencil', 'show' => $user->can('manual_entry'), 'hint' => 'أعمدة الشيت'],
         ['route' => 'inspection.index', 'match' => 'inspection.*', 'label' => 'تصنيف المعاينة', 'icon' => 'inbox', 'show' => true, 'hint' => 'مراكز / رفع مساحي'],
         ['route' => 'decision.index', 'match' => 'decision.*', 'label' => 'تصنيف البت', 'icon' => 'document', 'show' => true, 'hint' => 'إرجاء / متغيرات / تحت البت'],
